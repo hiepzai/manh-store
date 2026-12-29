@@ -1,6 +1,6 @@
 # Mạnh store
 
-Cửa hàng công nghệ có hai khu vực. Khách hàng tạo tài khoản, mua sắm và theo dõi đơn của mình. Quản trị viên theo dõi doanh thu, quản lý sản phẩm, tồn kho, đơn hàng và tài khoản. Bố cục và luồng sử dụng tham khảo [Shoe-Store](https://github.com/haluu07/Shoe-Store). Xem [thông báo giấy phép](THIRD_PARTY_NOTICES.md).
+Cửa hàng công nghệ có hai khu vực. Khách hàng tạo tài khoản, mua sắm và theo dõi đơn của mình. Quản trị viên theo dõi doanh thu, quản lý sản phẩm, tồn kho, đơn hàng và tài khoản.
 
 ## Chạy dự án
 
