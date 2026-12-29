@@ -12,6 +12,7 @@
   "scripts": {
     "build:payment": "npm run build --workspace @cop-store/payment",
     "dev": "npm run build:payment && vite",
+    "dev:demo": "npm run dev -- --mode demo",
     "build": "npm run build:payment && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "npm run build:payment && node --test tests/*.test.mjs",

@@ -188,9 +188,15 @@ function orderInput(body) {
   return { requestId, cart, customer: { name, phone, address, city }, payment: body.payment };
 }
 
-export async function createStoreApi(directory = dataDirectory) {
+export async function createStoreApi(directory = dataDirectory, { demo = false } = {}) {
   const store = openStore(directory);
-  try { await store.initializeAdmin(); } catch (error) { store.close(); throw error; }
+  try {
+    if (demo) await store.initializeDemoAccounts();
+    else await store.initializeAdmin();
+  } catch (error) {
+    store.close();
+    throw error;
+  }
   const loginAttempts = new Map();
   let passwordChecks = 0;
 

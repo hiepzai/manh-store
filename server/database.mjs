@@ -138,6 +138,13 @@ export function openStore(dataDirectory) {
     return db.prepare('SELECT 1 FROM users WHERE username = ?').get(prefix) ? `${prefix}-${id.slice(0, 8)}` : prefix;
   }
 
+  function insertUser({ name, email, password, username, role }, id = randomUUID()) {
+    const user = { id, name, email, username: username || defaultUsername(email, id), role };
+    db.prepare('INSERT INTO users (id, name, email, password, role, createdAt, username) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run(id, name, email, password, role, new Date().toISOString(), user.username);
+    return user;
+  }
+
   function saveImage(image) {
     if (typeof image === 'string') {
       if (image.startsWith('/api/media/') && !db.prepare('SELECT 1 FROM product_media WHERE id = ?').get(image.slice('/api/media/'.length))) {
@@ -183,9 +190,27 @@ export function openStore(dataDirectory) {
       if (db.prepare("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1").get()) return;
       const file = join(dataDirectory, 'admin-access.txt');
       writeFileSync(file, `Email: ${email}\nMật khẩu: ${password}\n`, { mode: 0o600 });
-      const id = randomUUID();
-      db.prepare('INSERT INTO users (id, name, email, password, role, createdAt, username) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .run(id, 'Quản trị viên', email, stored, 'admin', new Date().toISOString(), defaultUsername(email, id));
+      insertUser({ name: 'Quản trị viên', email, password: stored, role: 'admin' });
+    });
+  }
+
+  async function initializeDemoAccounts() {
+    const accountExists = db.prepare('SELECT 1 FROM users WHERE username = ?');
+    const accounts = [
+      { name: 'Quản trị viên', email: 'admin@manhstore.local', username: 'admin', role: 'admin' },
+      { name: 'Khách hàng', email: 'user@manhstore.local', username: 'user', role: 'customer' },
+    ];
+    const missingAccounts = accounts.filter(({ username }) => !accountExists.get(username));
+    if (!missingAccounts.length) return;
+
+    const newAccounts = await Promise.all(missingAccounts.map(async (account) => ({
+      ...account,
+      password: await hashPassword('12345678'),
+    })));
+    transaction(() => {
+      for (const account of newAccounts) {
+        if (!accountExists.get(account.username)) insertUser(account);
+      }
     });
   }
 
@@ -212,6 +237,7 @@ export function openStore(dataDirectory) {
 
   return {
     initializeAdmin,
+    initializeDemoAccounts,
     close: () => db.close(),
 
     findUser(identifier) {
@@ -228,10 +254,7 @@ export function openStore(dataDirectory) {
         if (db.prepare('SELECT 1 FROM users WHERE username = ?').get(handle)) {
           throw new StoreError(409, 'Tên đăng nhập này đã được sử dụng.');
         }
-        const user = { id, name, email, username: handle, role: 'customer' };
-        db.prepare('INSERT INTO users (id, name, email, password, role, createdAt, username) VALUES (?, ?, ?, ?, ?, ?, ?)')
-          .run(id, name, email, password, user.role, new Date().toISOString(), handle);
-        return user;
+        return insertUser({ name, email, password, username: handle, role: 'customer' }, id);
       });
     },
 

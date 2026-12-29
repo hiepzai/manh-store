@@ -21,6 +21,17 @@ Máy chủ tạo tài khoản quản trị ở lần chạy đầu. Email và m�
 
 `npm test` chạy kiểm thử thanh toán, phân quyền, tồn kho và vòng đời đơn. `npm run build` tạo bản giao diện trong `dist`. Dùng `npm run preview` để thử bản build cùng API và dữ liệu SQLite.
 
+## Tài khoản demo
+
+Chạy `npm ci` sau khi clone dự án, rồi chạy `npm run dev:demo`. Mở địa chỉ Vite hiện trong terminal, thường là `http://localhost:5173`.
+
+| Vai trò | Trang đăng nhập | Tên đăng nhập | Mật khẩu |
+| --- | --- | --- | --- |
+| Quản trị viên | `/#/quan-tri` | `admin` | `12345678` |
+| Khách hàng | `/#/dang-nhap` | `user` | `12345678` |
+
+Chế độ demo tự tạo hai tài khoản khi khởi động và lưu dữ liệu riêng trong `.store-data/demo`. Dùng các tài khoản này để thử ứng dụng cục bộ.
+
 ## Kịch bản trình diễn
 
 1. Đăng ký tài khoản khách hàng, tìm sản phẩm bằng ô gợi ý, xem thư viện ảnh và thêm sản phẩm vào giỏ. Chọn một trong bốn phương thức thanh toán mô phỏng để đặt hàng.

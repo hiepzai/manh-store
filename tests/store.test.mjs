@@ -37,6 +37,7 @@ test('phân quyền khách và admin, giữ tồn kho và cô lập đơn theo t
     const call = caller(app.middleware);
     const access = await readFile(join(directory, 'admin-access.txt'), 'utf8');
     const [email, password] = access.trim().split('\n').map((line) => line.split(': ')[1]);
+    assert.notEqual(password, '12345678');
     const admin = await call('/api/login', { method: 'POST', body: { email, password, portal: 'admin' } });
     assert.equal(admin.body.user.role, 'admin');
     const register = (number) => call('/api/register', { method: 'POST', body: { name: 'Khách mẫu ' + number, email: `customer${number}@example.test`, password: 'Demo-password-123', role: 'admin' } });
@@ -91,6 +92,33 @@ test('phân quyền khách và admin, giữ tồn kho và cô lập đơn theo t
     app.close();
     app = await createStoreApi(directory);
     assert.equal((await caller(app.middleware)('/api/admin/snapshot', { cookie: admin.cookie })).body.orders[0].status, 'cancelled');
+  } finally {
+    app?.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('chế độ demo tạo tài khoản cho hai vai trò và giữ tài khoản khi khởi động lại', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'manh-demo-accounts-'));
+  let app;
+  try {
+    const signIn = (username, portal) => caller(app.middleware)('/api/login', {
+      method: 'POST', body: { identifier: username, password: '12345678', portal },
+    });
+    app = await createStoreApi(directory, { demo: true });
+    const admin = await signIn('admin', 'admin');
+    const customer = await signIn('user', 'shop');
+    assert.equal(admin.status, 200);
+    assert.equal(admin.body.user.role, 'admin');
+    assert.equal(customer.status, 200);
+    assert.equal(customer.body.user.role, 'customer');
+    assert.equal((await signIn('user', 'admin')).status, 401);
+
+    app.close();
+    app = await createStoreApi(directory, { demo: true });
+    const snapshot = await caller(app.middleware)('/api/admin/snapshot', { cookie: admin.cookie });
+    assert.equal(snapshot.status, 200);
+    assert.deepEqual(snapshot.body.users.map(({ id }) => id).sort(), [admin.body.user.id, customer.body.user.id].sort());
   } finally {
     app?.close();
     await rm(directory, { recursive: true, force: true });
