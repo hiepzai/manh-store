@@ -1,0 +1,34 @@
+{
+  "name": "cop-store",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "packages/payment"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build:payment": "npm run build --workspace @cop-store/payment",
+    "dev": "npm run build:payment && vite",
+    "build": "npm run build:payment && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "npm run build:payment && node --test tests/*.test.mjs",
+    "demo:payment": "npm run build:payment && node examples/payment-counter.mjs"
+  },
+  "dependencies": {
+    "@cop-store/payment": "1.0.0",
+    "exceljs": "^4.4.0",
+    "lucide-react": "0.487.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "4.7.0",
+    "typescript": "5.9.3",
+    "vite": "6.3.5"
+  }
+}

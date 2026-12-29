@@ -1,0 +1,179 @@
+[
+  {
+    "id": "laptop-air-14",
+    "name": "Laptop Air 14",
+    "category": "laptop",
+    "price": 15000000,
+    "stock": 8,
+    "image": "laptop",
+    "description": "Laptop 14 inch gọn nhẹ cho công việc và học tập. Màn hình chống lóa giúp đọc tài liệu dễ hơn, còn 16 GB RAM đủ để mở nhiều ứng dụng cùng lúc.",
+    "specs": [
+      [
+        "Màn hình",
+        "14 inch Full HD IPS"
+      ],
+      [
+        "Bộ nhớ",
+        "16 GB RAM"
+      ],
+      [
+        "Lưu trữ",
+        "SSD 512 GB"
+      ],
+      [
+        "Trọng lượng",
+        "1,35 kg"
+      ]
+    ]
+  },
+  {
+    "id": "tai-nghe-studio",
+    "name": "Tai nghe Studio",
+    "category": "audio",
+    "price": 500000,
+    "stock": 15,
+    "image": "headphones",
+    "description": "Tai nghe không dây với đệm tai mềm, phù hợp để nghe nhạc, học trực tuyến và làm việc. Gập gọn để dễ cất trong túi.",
+    "specs": [
+      [
+        "Kết nối",
+        "Bluetooth 5.3"
+      ],
+      [
+        "Thời lượng pin",
+        "Tối đa 30 giờ"
+      ],
+      [
+        "Cổng sạc",
+        "USB-C"
+      ],
+      [
+        "Màu sắc",
+        "Đen than"
+      ]
+    ]
+  },
+  {
+    "id": "dien-thoai-pixel-one",
+    "name": "Điện thoại One",
+    "category": "mobile",
+    "price": 8000000,
+    "stock": 10,
+    "image": "phone",
+    "description": "Màn hình OLED 6,4 inch và bộ nhớ 128 GB cho các nhu cầu thường ngày, từ chụp ảnh và xem video đến liên lạc và làm việc.",
+    "specs": [
+      [
+        "Màn hình",
+        "6,4 inch OLED"
+      ],
+      [
+        "Lưu trữ",
+        "128 GB"
+      ],
+      [
+        "Camera chính",
+        "50 MP"
+      ],
+      [
+        "Pin",
+        "4.500 mAh"
+      ]
+    ]
+  },
+  {
+    "id": "ban-phim-type-75",
+    "name": "Bàn phím Type 75",
+    "category": "accessories",
+    "price": 1290000,
+    "stock": 12,
+    "image": "keyboard",
+    "description": "Bàn phím cơ bố cục 75% giữ lại hàng phím chức năng trong thân máy gọn. Kết nối không dây với máy tính hoặc dùng cáp USB-C.",
+    "specs": [
+      [
+        "Bố cục",
+        "75%"
+      ],
+      [
+        "Switch",
+        "Linear"
+      ],
+      [
+        "Kết nối",
+        "Bluetooth và USB-C"
+      ],
+      [
+        "Tương thích",
+        "Windows và macOS"
+      ]
+    ]
+  },
+  {
+    "id": "chuot-flow",
+    "name": "Chuột không dây Flow",
+    "category": "accessories",
+    "price": 690000,
+    "stock": 18,
+    "image": "mouse",
+    "description": "Chuột vừa tay với bề mặt nhám nhẹ và con lăn kim loại. Hai nút bên hông giúp điều hướng nhanh khi xem tài liệu.",
+    "specs": [
+      [
+        "Kết nối",
+        "Bluetooth và USB 2,4 GHz"
+      ],
+      [
+        "Độ phân giải",
+        "Tối đa 2.400 DPI"
+      ],
+      [
+        "Cổng sạc",
+        "USB-C"
+      ]
+    ]
+  },
+  {
+    "id": "tai-nghe-buds",
+    "name": "Tai nghe Buds",
+    "category": "audio",
+    "price": 890000,
+    "stock": 14,
+    "image": "earbuds",
+    "description": "Tai nghe nhét tai đi kèm hộp sạc nhỏ gọn và ba cỡ đệm tai. Mở nắp hộp để kết nối lại với thiết bị đã ghép đôi.",
+    "specs": [
+      [
+        "Kết nối",
+        "Bluetooth 5.3"
+      ],
+      [
+        "Thời lượng pin",
+        "Tối đa 24 giờ cùng hộp"
+      ],
+      [
+        "Cổng sạc",
+        "USB-C"
+      ]
+    ]
+  },
+  {
+    "id": "loa-pocket",
+    "name": "Loa Bluetooth Pocket",
+    "category": "audio",
+    "price": 1090000,
+    "stock": 9,
+    "image": "speaker",
+    "description": "Loa Bluetooth vỏ vải, đủ nhỏ để mang theo và có nút điều khiển trên thân để chỉnh âm lượng nhanh.",
+    "specs": [
+      [
+        "Công suất",
+        "10 W"
+      ],
+      [
+        "Thời lượng pin",
+        "Tối đa 10 giờ"
+      ],
+      [
+        "Cổng sạc",
+        "USB-C"
+      ]
+    ]
+  }
+]
