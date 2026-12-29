@@ -1,18 +1,19 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, ShoppingBag } from 'lucide-react';
-import { EmptyState } from '../../components/EmptyState';
+import { EmptyState, PaymentSelector, readPaymentEvidence } from '@cop-store/ui';
+import type { PaymentEvidence } from '@cop-store/payment';
 import type { PaymentOption } from '../../paymentOptions';
+import { api } from '../../store/api';
 import { orderPath, paths } from '../../store/routes';
 import { cartTotals, type CartItem } from '../cart/cartModel';
 import { OrderSummary } from '../cart/OrderSummary';
 import type { Customer, Order } from '../orders/orderModel';
-import { PaymentSelector } from './PaymentSelector';
 
 interface CheckoutProps {
   items: CartItem[];
   methods: PaymentOption[];
   defaultName: string;
-  onPlaceOrder: (customer: Customer, method: PaymentOption, requestId: string) => Promise<Order>;
+  onPlaceOrder: (customer: Customer, method: PaymentOption, requestId: string, evidence: PaymentEvidence) => Promise<Order>;
 }
 
 interface ShippingField {
@@ -50,11 +51,22 @@ export function Checkout({ items, methods, defaultName, onPlaceOrder }: Checkout
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [failedSubmissions, setFailedSubmissions] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const inFlight = useRef(false);
   const errorSummary = useRef<HTMLDivElement>(null);
   const formId = useId();
   const [requestId] = useState(() => crypto.randomUUID());
   const invalidFields = shippingFields.filter((field) => fieldErrors[field.name]);
+  const totals = cartTotals(items);
+
+  useEffect(() => {
+    if (selected.id !== 'wallet') return;
+    let current = true;
+    void api<{ balance: number }>('/payment/wallet')
+      .then(({ balance }) => { if (current) setWalletBalance(balance); })
+      .catch(() => { if (current) setWalletBalance(null); });
+    return () => { current = false; };
+  }, [selected.id]);
 
   useEffect(() => {
     if (failedSubmissions) errorSummary.current?.focus();
@@ -98,7 +110,7 @@ export function Checkout({ items, methods, defaultName, onPlaceOrder }: Checkout
     inFlight.current = true;
     setSubmitting(true);
     try {
-      const order = await onPlaceOrder(customer, selected, requestId);
+      const order = await onPlaceOrder(customer, selected, requestId, readPaymentEvidence(form, selected.id));
       window.location.hash = orderPath(order.id);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Không thể lưu đơn hàng. Hãy thử lại.');
@@ -150,9 +162,11 @@ export function Checkout({ items, methods, defaultName, onPlaceOrder }: Checkout
                 })}
               </div>
             </section>
-            <div className="panel"><PaymentSelector options={methods} selected={selected} onChange={setSelected} /></div>
+            <div className="panel"><PaymentSelector options={methods} selected={selected} onChange={setSelected}
+              simulation={{ amount: totals.total, walletBalance, cashNotice: 'Đơn chờ thu tiền mặt khi giao hàng.', merchant: 'Mạnh store', reference: requestId.toUpperCase() }}
+              notice="Chỉ sử dụng dữ liệu thanh toán thử nghiệm." /></div>
           </div>
-          <OrderSummary totals={cartTotals(items)} items={items}>
+          <OrderSummary totals={totals} items={items}>
             {error && <p className="form-error" role="alert">{error}</p>}
             <button className="button button-primary wide-button" type="submit" disabled={submitting}>{submitting ? 'Đang đặt hàng…' : 'Đặt hàng'} <ArrowRight size={18} aria-hidden="true" /></button>
           </OrderSummary>

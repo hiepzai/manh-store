@@ -1,12 +1,26 @@
 import { ArrowLeft, ArrowRight, CircleCheck, ClipboardList, Package, ReceiptText } from 'lucide-react';
-import { formatAmount } from '@cop-store/payment';
-import { EmptyState } from '../../components/EmptyState';
+import { formatAmount, paymentStatusLabels } from '@cop-store/payment';
+import { EmptyState, StatusBadge } from '@cop-store/ui';
 import { orderPath, paths, productPath } from '../../store/routes';
 import { PriceBreakdown } from '../cart/OrderSummary';
 import { orderDate, orderStatuses, type Order, type OrderStatus } from './orderModel';
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
-  return <span className={`order-status order-status--${status}`}>{orderStatuses[status]}</span>;
+  return <StatusBadge status={status}>{orderStatuses[status]}</StatusBadge>;
+}
+
+export function OrderPayment({ order }: { order: Order }) {
+  const transaction = order.paymentTransaction;
+  return <>
+    <p>{order.paymentLabel}</p>
+    {transaction && <dl className="payment-record">
+      <div><dt>Mã giao dịch</dt><dd>{transaction.id}</dd></div>
+      <div><dt>Trạng thái</dt><dd>{paymentStatusLabels[transaction.status]}</dd></div>
+      {transaction.transferReference && <div><dt>Mã tham chiếu chuyển khoản</dt><dd>{transaction.transferReference}</dd></div>}
+      {transaction.balanceAfter !== undefined && <div><dt>Số dư ví sau giao dịch</dt><dd>{formatAmount(transaction.balanceAfter)}</dd></div>}
+    </dl>}
+    <p className="muted">{order.paymentResult}</p>
+  </>;
 }
 
 export function Orders({ orders }: { orders: Order[] }) {
@@ -54,8 +68,7 @@ export function OrderDetail({ order, justPlaced }: { order: Order; justPlaced: b
           <h2>Thông tin nhận hàng</h2>
           <address><strong>{order.customer.name}</strong><span>{order.customer.phone}</span><span>{order.customer.address}, {order.customer.city}</span></address>
           <h2>Thanh toán</h2>
-          <p>{order.paymentLabel}</p>
-          <p className="muted">{order.paymentResult}</p>
+          <OrderPayment order={order} />
           <p className="order-updated"><ClipboardList size={17} aria-hidden="true" /> Cập nhật {orderDate.format(new Date(order.updatedAt))}</p>
           <a className="button button-primary wide-button" href={paths.catalog}>Tiếp tục mua sắm <ArrowRight size={17} aria-hidden="true" /></a>
         </section>

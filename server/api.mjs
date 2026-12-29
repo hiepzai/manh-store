@@ -1,12 +1,11 @@
 import { resolve } from 'node:path';
-import { BankPayment, CardPayment, CashPayment, WalletPayment } from '@cop-store/payment';
+import { paymentMethods } from '@cop-store/payment';
 import { StoreError, hashPassword, openStore, policy, publicUser, verifyPassword } from './database.mjs';
 import { exportOrders } from './exportOrders.mjs';
 
 export const dataDirectory = resolve(process.env.MANH_STORE_DATA_DIR || '.store-data');
 const cookieName = 'manh_session';
 const maxBodyBytes = 64 * 1024;
-const paymentMethods = { cash: new CashPayment(), bank: new BankPayment(), card: new CardPayment(), wallet: new WalletPayment() };
 const imageKeys = new Set(['laptop', 'phone', 'headphones', 'keyboard', 'mouse', 'earbuds', 'speaker']);
 const idPattern = /^[a-z0-9-]{1,64}$/i;
 const mediaPattern = /^\/api\/media\/([a-f0-9-]{36})$/;
@@ -185,7 +184,18 @@ function orderInput(body) {
   const city = text(body.customer?.city, 100, 'Tỉnh hoặc thành phố');
   if (!/^\+?\d{9,12}$/.test(phone.replace(/[ ()-]/g, ''))) throw new StoreError(400, 'Số điện thoại cần có 9–12 chữ số.');
   if (!Object.hasOwn(paymentMethods, body.payment)) throw new StoreError(400, 'Chọn phương thức thanh toán hợp lệ.');
-  return { requestId, cart, customer: { name, phone, address, city }, payment: body.payment };
+  const input = { requestId, cart, customer: { name, phone, address, city }, payment: body.payment };
+  if (body.payment === 'bank' && body.transferAmount !== undefined) {
+    input.transferAmount = integer(body.transferAmount, 0, Number.MAX_SAFE_INTEGER, 'Số tiền đã chuyển');
+  }
+  if (body.payment === 'bank' && body.transferReference !== undefined) {
+    input.transferReference = text(body.transferReference, 64, 'Mã tham chiếu chuyển khoản');
+  }
+  if (body.payment === 'card' && body.testCard !== undefined) {
+    if (body.testCard !== 'approved' && body.testCard !== 'declined') throw new StoreError(400, 'Chọn thẻ thử nghiệm hợp lệ.');
+    input.testCard = body.testCard;
+  }
+  return input;
 }
 
 export async function createStoreApi(directory = dataDirectory, { demo = false } = {}) {
@@ -263,12 +273,17 @@ export async function createStoreApi(directory = dataDirectory, { demo = false }
       return respond(response, 200, { user: null });
     }
 
+    if (method === 'GET' && path === '/api/payment/wallet') {
+      requireRole(user, 'customer');
+      return respond(response, 200, { balance: store.walletBalance(user.id) });
+    }
+
     if (path === '/api/orders') {
       requireRole(user, 'customer');
       if (method === 'GET') return respond(response, 200, { orders: store.customerOrders(user.id) });
       if (method === 'POST') {
         const input = orderInput(await readBody(request));
-        return respond(response, 201, { order: store.placeOrder(user.id, input, paymentMethods[input.payment]) });
+        return respond(response, 201, { order: store.placeOrder(user.id, input) });
       }
     }
 

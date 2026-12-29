@@ -2,14 +2,14 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { formatAmount } from '@cop-store/payment';
 import { ArrowLeft, Download, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { Header } from '../../components/Header';
-import { SkipLink } from '../../components/SkipLink';
+import { SkipLink } from '@cop-store/ui';
 import { api, errorText, type Account, type AdminCustomer, type AdminOrder, type AdminSnapshot } from '../../store/api';
 import { paths } from '../../store/routes';
 import { PriceBreakdown } from '../cart/OrderSummary';
 import { categories, normalizeSearch, type Product } from '../catalog/catalog';
 import { ProductImage } from '../catalog/ProductCard';
 import { orderDate, orderStatuses, orderTransitions, type OrderStatus } from '../orders/orderModel';
-import { OrderStatusBadge } from '../orders/Orders';
+import { OrderPayment, OrderStatusBadge } from '../orders/Orders';
 import { ProductEditor } from './ProductEditor';
 import { RevenueChart } from './RevenueChart';
 import { UserEditor } from './UserEditor';
@@ -258,7 +258,7 @@ function AdminOrderDetail({ order, onSaved, onArchive, archiving }: { order: Adm
           <h2>Sản phẩm đã đặt</h2>
           <ul className="summary-items">{order.items.map((item) => <li key={item.productId}><span>{item.name} × {item.quantity}</span><strong>{formatAmount(item.unitPrice * item.quantity)}</strong></li>)}</ul>
           <PriceBreakdown {...order.totals} />
-          <p className="muted">{order.paymentLabel} · {order.paymentResult}</p>
+          <OrderPayment order={order} />
         </section>
         <section className="panel order-details">
           <h2>Người nhận</h2>

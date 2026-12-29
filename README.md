@@ -53,4 +53,12 @@ Sản phẩm, ảnh tải lên, tài khoản, phiên đăng nhập, giỏ đã �
 | `shared` | Danh mục, phí giao hàng, trạng thái, phương thức và dữ liệu khởi tạo |
 | `packages/payment` | Các phương thức dùng chung giao diện `IPayment` |
 
-Thanh toán chạy mô phỏng. Có thể chạy riêng `npm run demo:payment -- wallet 500000`. Dự án hiện dành cho chạy cục bộ.
+Thanh toán chạy với dữ liệu thử nghiệm. Chuyển khoản tạo QR demo và đối chiếu số tiền cùng mã tham chiếu. Thẻ có tình huống chấp nhận và từ chối, ví của mỗi tài khoản có 3.000.000 ₫ để trừ và hoàn khi hủy đơn, còn tiền mặt chờ thu khi giao. Mã và trạng thái giao dịch nằm trong chi tiết đơn. Có thể chạy riêng `npm run demo:payment -- wallet 500000` để thử giao diện `IPayment` gốc.
+
+## Dùng cấu phần trong dự án khác
+
+Rạp Mây là dự án React và Python chạy từ repo riêng. Xem [mục lục 11 cấu phần được tái sử dụng](packages/README.md) để mở mã nguồn và đối chiếu với các màn hình Rạp Mây. [Repo Rạp Mây](https://github.com/hiepzai/rap-may)
+
+Đóng gói các cấu phần dùng chung bằng `npm pack --workspace @cop-store/ui`. Rạp Mây cài tệp `.tgz` để dùng lại thanh điều hướng, tìm kiếm, lựa chọn thanh toán, tóm tắt vé, nhãn trạng thái và các phản hồi giao diện của Mạnh store.
+
+Chạy `npm run payment:serve` để cung cấp gói `@cop-store/payment` qua HTTP. Backend Python của Rạp Mây gọi `POST http://127.0.0.1:8787/payments` với số tiền, phương thức và dữ liệu chuyển khoản thử nghiệm, sau đó nhận mã cùng trạng thái giao dịch. Giao dịch bị từ chối trả HTTP 402. Rạp Mây gọi `/payments/collect-cash` khi admin xác nhận đã thu tiền mặt tại quầy và `/payments/reverse` khi hủy vé.

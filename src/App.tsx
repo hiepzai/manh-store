@@ -1,18 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PackageSearch, ShieldCheck, UserRound } from 'lucide-react';
-import { EmptyState } from './components/EmptyState';
-import { Brand, Header } from './components/Header';
-import { Notification } from './components/Notification';
-import { SkipLink } from './components/SkipLink';
-import { AccountPage, AuthPage } from './features/account/AccountPages';
-import { Admin } from './features/admin/Admin';
-import { Cart } from './features/cart/Cart';
+import type { PaymentEvidence } from '@cop-store/payment';
+import {
+  AboutPage, AccountPage, Admin, AuthPage, BlogPage, Brand, Cart, Catalog, Checkout,
+  EmptyState, Header, Home, Notification, OrderDetail, Orders, ProductDetail, SkipLink,
+} from './components';
 import type { Product } from './features/catalog/catalog';
-import { Catalog, Home, ProductDetail } from './features/catalog/Storefront';
-import { Checkout } from './features/checkout/Checkout';
-import { AboutPage, BlogPage } from './features/content/StorePages';
 import type { Customer, Order } from './features/orders/orderModel';
-import { OrderDetail, Orders } from './features/orders/Orders';
 import { paymentOptions, type PaymentOption } from './paymentOptions';
 import { api, ApiError, errorText, type Account } from './store/api';
 import { loginPath, paths } from './store/routes';
@@ -109,10 +103,10 @@ export default function App() {
     }
   }
 
-  async function placeOrder(customer: Customer, method: PaymentOption, requestId: string) {
+  async function placeOrder(customer: Customer, method: PaymentOption, requestId: string, evidence: PaymentEvidence) {
     const cart = shop.items.map(({ product, quantity }) => ({ id: product.id, quantity, unitPrice: product.price }));
     try {
-      const { order } = await api<{ order: Order }>('/orders', 'POST', { cart, customer, payment: method.id, requestId });
+      const { order } = await api<{ order: Order }>('/orders', 'POST', { cart, customer, payment: method.id, requestId, ...evidence });
       setLatestOrderId(order.id);
       setUserOrders((current) => ({
         owner: customerId,

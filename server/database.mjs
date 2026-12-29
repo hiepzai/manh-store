@@ -3,12 +3,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { promisify } from 'node:util';
+import { collectCash, PaymentDeclined, processPayment, reversePayment } from '@cop-store/payment';
 
 export const policy = JSON.parse(readFileSync(new URL('../shared/store-policy.json', import.meta.url), 'utf8'));
 const seedProducts = JSON.parse(readFileSync(new URL('../shared/seed-products.json', import.meta.url), 'utf8'));
 const derive = promisify(scrypt);
 const scryptOptions = { N: 2 ** 17, r: 8, p: 1, maxmem: 160 * 1024 * 1024 };
 const sessionAge = 7 * 24 * 60 * 60;
+const demoWalletCredit = 3_000_000;
 
 export class StoreError extends Error {
   constructor(status, message) {
@@ -97,6 +99,10 @@ export function openStore(dataDirectory) {
       UNIQUE (userId, requestId)
     );
     CREATE INDEX IF NOT EXISTS orders_user ON orders (userId, placedAt DESC);
+    CREATE TABLE IF NOT EXISTS payment_wallets (
+      userId TEXT PRIMARY KEY REFERENCES users(id),
+      balance INTEGER NOT NULL CHECK (balance >= 0)
+    );
     CREATE TABLE IF NOT EXISTS product_media (
       id TEXT PRIMARY KEY,
       type TEXT NOT NULL,
@@ -235,9 +241,32 @@ export function openStore(dataDirectory) {
     for (const item of order.items) restore.run(item.quantity, item.productId);
   }
 
+  function walletBalance(userId) {
+    return db.prepare('SELECT balance FROM payment_wallets WHERE userId = ?').get(userId)?.balance ?? demoWalletCredit;
+  }
+
+  function saveWalletBalance(userId, payment) {
+    if (payment.balanceAfter === undefined) return;
+    db.prepare('INSERT INTO payment_wallets VALUES (?, ?) ON CONFLICT(userId) DO UPDATE SET balance = excluded.balance')
+      .run(userId, payment.balanceAfter);
+  }
+
+  function updatePayment(snapshot, userId, status) {
+    const previous = snapshot.paymentTransaction;
+    if (!previous) return;
+    let payment = previous;
+    if (status === 'cancelled') payment = reversePayment(previous, walletBalance(userId));
+    else if (status === 'delivered') payment = collectCash(previous);
+    if (payment === previous) return;
+    saveWalletBalance(userId, payment);
+    snapshot.paymentTransaction = payment;
+    snapshot.paymentResult = payment.message;
+  }
+
   return {
     initializeAdmin,
     initializeDemoAccounts,
+    walletBalance,
     close: () => db.close(),
 
     findUser(identifier) {
@@ -377,7 +406,7 @@ export function openStore(dataDirectory) {
       });
     },
 
-    placeOrder(userId, input, payment) {
+    placeOrder(userId, input) {
       return transaction(() => {
         const { requestId, cart, customer } = input;
         const requestBody = JSON.stringify(input);
@@ -399,10 +428,19 @@ export function openStore(dataDirectory) {
         const totals = { subtotal, shipping, total: subtotal + shipping };
         const placedAt = new Date().toISOString();
         const id = 'M-' + randomUUID().slice(0, 12).toUpperCase();
+        let payment;
+        try {
+          payment = processPayment(input.payment, totals.total, input, walletBalance(userId));
+        } catch (error) {
+          if (error instanceof PaymentDeclined) throw new StoreError(402, error.message);
+          throw error;
+        }
+        saveWalletBalance(userId, payment);
         const snapshot = {
           id, placedAt, items, totals, customer,
           paymentLabel: policy.payments[input.payment],
-          paymentResult: payment.pay(totals.total),
+          paymentResult: payment.message,
+          paymentTransaction: payment,
         };
         const decrement = db.prepare('UPDATE products SET stock = stock - ?, version = version + 1 WHERE id = ?');
         for (const item of items) {
@@ -423,11 +461,12 @@ export function openStore(dataDirectory) {
         if (row.status !== currentStatus || !policy.transitions[row.status].includes(status)) {
           throw new StoreError(409, 'Trạng thái đơn vừa thay đổi hoặc không thể chuyển. Hãy tải lại dữ liệu.');
         }
-        const order = orderFromRow(row);
-        if (status === 'cancelled') restoreStock(order);
+        const snapshot = JSON.parse(row.snapshot);
+        if (status === 'cancelled') restoreStock(snapshot);
+        updatePayment(snapshot, row.userId, status);
         const updatedAt = new Date().toISOString();
-        db.prepare('UPDATE orders SET status = ?, updatedAt = ? WHERE id = ?').run(status, updatedAt, id);
-        return { ...order, status, updatedAt };
+        db.prepare('UPDATE orders SET status = ?, updatedAt = ?, snapshot = ? WHERE id = ?').run(status, updatedAt, JSON.stringify(snapshot), id);
+        return { ...snapshot, status, updatedAt };
       });
     },
 
@@ -439,10 +478,14 @@ export function openStore(dataDirectory) {
           throw new StoreError(409, 'Chỉ lưu trữ đơn khi trạng thái đã được cập nhật và đơn đã dừng giao.');
         }
         const shouldCancel = policy.transitions[row.status].includes('cancelled');
-        if (shouldCancel) restoreStock(orderFromRow(row));
+        const snapshot = JSON.parse(row.snapshot);
+        if (shouldCancel) {
+          restoreStock(snapshot);
+          updatePayment(snapshot, row.userId, 'cancelled');
+        }
         const now = new Date().toISOString();
-        db.prepare('UPDATE orders SET status = ?, updatedAt = ?, archivedAt = ? WHERE id = ?')
-          .run(shouldCancel ? 'cancelled' : row.status, now, now, id);
+        db.prepare('UPDATE orders SET status = ?, updatedAt = ?, archivedAt = ?, snapshot = ? WHERE id = ?')
+          .run(shouldCancel ? 'cancelled' : row.status, now, now, JSON.stringify(snapshot), id);
       });
     },
   };

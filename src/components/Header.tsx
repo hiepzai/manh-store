@@ -1,5 +1,5 @@
-import { ChevronDown, LogOut, Menu, ShoppingCart, UserRound } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { LogOut, Menu, ShoppingCart, UserRound } from 'lucide-react';
+import { HeaderBar, NavMenu } from '@cop-store/ui';
 import storeMark from '../assets/manh-store-mark.png';
 import { categories, type Product } from '../features/catalog/catalog';
 import type { Account } from '../store/api';
@@ -12,26 +12,6 @@ export function Brand({ admin = false }: { admin?: boolean }) {
       <img className="brand-icon" src={storeMark} width={40} height={40} alt="" />
       <span>Mạnh<span className="brand-store"> store</span></span>
     </a>
-  );
-}
-
-function NavMenu({ label, children, className = '' }: { label: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <details className={`reference-menu ${className}`} onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-    }} onKeyDown={(event) => {
-      if (event.key === 'Escape' && event.currentTarget.open) {
-        event.currentTarget.open = false;
-        event.currentTarget.querySelector('summary')?.focus();
-      }
-    }} onClick={(event) => {
-      if (event.target instanceof Element && event.target.closest('.reference-menu-items a, .reference-menu-items button')) {
-        event.currentTarget.open = false;
-      }
-    }}>
-      <summary>{label}<ChevronDown size={15} aria-hidden="true" /></summary>
-      <div className="reference-menu-items">{children}</div>
-    </details>
   );
 }
 
@@ -48,8 +28,7 @@ export function Header({ count, path, query, user, products, onLogout }: HeaderP
   function current(route: string) { return path === route || path.startsWith(route + '/'); }
 
   return (
-    <header className="site-header reference-header">
-      <div className="header-inner page-width">
+    <HeaderBar className="reference-header" contentClassName="header-inner page-width">
         <Brand />
         <details className="reference-mobile-navigation">
           <summary aria-label="Mở điều hướng"><Menu size={23} aria-hidden="true" /></summary>
@@ -92,7 +71,6 @@ export function Header({ count, path, query, user, products, onLogout }: HeaderP
             <ShoppingCart size={21} aria-hidden="true" /><span className="cart-count" aria-hidden="true">{count}</span>
           </a>
         </div>
-      </div>
-    </header>
+    </HeaderBar>
   );
 }

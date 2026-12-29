@@ -1,6 +1,6 @@
 import { formatAmount } from '@cop-store/payment';
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
-import { EmptyState } from '../../components/EmptyState';
+import { EmptyState } from '@cop-store/ui';
 import { paths, productPath } from '../../store/routes';
 import type { Product } from '../catalog/catalog';
 import { ProductImage } from '../catalog/ProductCard';

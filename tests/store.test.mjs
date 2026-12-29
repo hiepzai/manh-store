@@ -154,12 +154,23 @@ test('giỏ theo tài khoản, ảnh sản phẩm, tài khoản quản trị và
     assert.equal((await asCustomer('cart/import', 'POST', imported)).body.cart[product.id], 2);
     assert.equal((await asCustomer('cart/import', 'POST', imported)).body.cart[product.id], 2);
     assert.equal((await asCustomer('cart', 'PATCH', { id: product.id, difference: 1 })).body.cart[product.id], 3);
-    const order = await asCustomer('orders', 'POST', {
+    const draft = {
       requestId: 'demo-order', cart: [{ id: product.id, quantity: 3, unitPrice: product.price }],
-      customer: { name: 'Khách thử', phone: '0900000000', address: 'Địa chỉ thử', city: 'Hà Nội' }, payment: 'card',
-    });
+      customer: { name: 'Khách thử', phone: '0900000000', address: 'Địa chỉ thử', city: 'Hà Nội' }, payment: 'wallet',
+    };
+    const initialBalance = (await asCustomer('payment/wallet')).body.balance;
+    assert.equal((await asCustomer('orders', 'POST', { ...draft, payment: 'card', testCard: 'declined' })).status, 402);
+    assert.equal((await asCustomer('orders', 'POST', { ...draft, payment: 'bank', transferAmount: 1 })).status, 402);
+    assert.equal((await asCustomer('cart')).body.cart[product.id], 3);
+    assert.deepEqual((await asCustomer('orders')).body.orders, []);
+    const order = await asCustomer('orders', 'POST', draft);
     assert.equal(order.status, 201);
     assert.equal((await asCustomer('cart')).body.cart[product.id], undefined);
+    const payment = order.body.order.paymentTransaction;
+    assert.match(payment.id, /^GD-/);
+    assert.equal(payment.status, 'paid');
+    assert.equal((await asCustomer('orders', 'POST', draft)).body.order.paymentTransaction.id, payment.id);
+    assert.equal((await asCustomer('payment/wallet')).body.balance, initialBalance - order.body.order.totals.total);
 
     const report = await asAdmin('orders/export');
     const workbook = new ExcelJS.Workbook();
@@ -170,7 +181,10 @@ test('giỏ theo tài khoản, ảnh sản phẩm, tài khoản quản trị và
 
     const archived = await asAdmin('orders/' + order.body.order.id, 'DELETE', { currentStatus: 'pending' });
     assert.equal(archived.status, 200);
-    assert.equal((await asCustomer('orders')).body.orders[0].status, 'cancelled');
+    const cancelled = (await asCustomer('orders')).body.orders[0];
+    assert.equal(cancelled.status, 'cancelled');
+    assert.equal(cancelled.paymentTransaction.status, 'refunded');
+    assert.equal((await asCustomer('payment/wallet')).body.balance, initialBalance);
     const snapshot = (await asAdmin('snapshot')).body;
     const latest = snapshot.products.find((item) => item.id === product.id);
     assert.equal(latest.stock, product.stock);

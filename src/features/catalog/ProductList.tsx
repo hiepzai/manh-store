@@ -1,5 +1,5 @@
 import { SearchX } from 'lucide-react';
-import { EmptyState } from '../../components/EmptyState';
+import { EmptyState } from '@cop-store/ui';
 import { paths } from '../../store/routes';
 import type { Product } from './catalog';
 import { ProductCard } from './ProductCard';

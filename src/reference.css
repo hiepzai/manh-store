@@ -32,7 +32,6 @@
 }
 .reference-header .main-nav > a:hover, .reference-header .main-nav > a[aria-current], .reference-menu summary:hover { color: var(--accent); }
 .reference-header .main-nav > a[aria-current] { text-decoration: none; }
-.header-search { position: relative; min-width: 0; }
 .reference-header .search-bar { border: 1px solid var(--line); border-radius: 25px; background: #f1f3f4; }
 .reference-header .search-bar:focus-within { border-color: var(--accent); }
 .reference-header .search-bar input { font-size: 0.9rem; }
@@ -40,73 +39,9 @@
 .reference-header .cart-link { border: 0; background: transparent; padding-inline: 6px; }
 .reference-header .cart-link:hover { color: var(--accent); }
 .reference-header .cart-count { min-width: 20px; background: var(--accent); color: var(--paper); border-radius: 50%; }
-.reference-menu, .reference-mobile-navigation { position: relative; }
-.reference-menu summary, .reference-mobile-navigation summary {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  padding: 5px 2px;
-  color: var(--ink);
-  font-weight: 650;
-  font-size: 0.875rem;
-  white-space: nowrap;
-  list-style: none;
-  cursor: pointer;
-}
-.reference-menu summary::-webkit-details-marker, .reference-mobile-navigation summary::-webkit-details-marker { display: none; }
-.reference-menu[open] > summary svg:last-child { transform: rotate(180deg); }
-.reference-menu-items {
-  position: absolute;
-  z-index: 5;
-  top: 100%;
-  left: 0;
-  min-width: 175px;
-  padding: 5px;
-  border: 1px solid var(--line);
-  border-radius: var(--control);
-  background: var(--paper);
-  box-shadow: var(--shadow);
-}
-.reference-menu-items a, .reference-menu-items button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 40px;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 580;
-  text-align: left;
-  text-transform: none;
-  white-space: nowrap;
-}
-.reference-menu-items a:hover, .reference-menu-items button:hover { color: var(--accent); background: var(--accent-light); }
 .reference-account .reference-menu-items { right: 0; left: auto; }
 .account-label { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
 .reference-mobile-navigation { display: none; }
-.search-suggestions {
-  position: absolute;
-  top: calc(100% + 5px);
-  right: 0;
-  z-index: 5;
-  width: min(350px, calc(100vw - 2 * var(--gutter)));
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: var(--control);
-  background: var(--paper);
-  box-shadow: var(--shadow);
-}
-.search-suggestions a { display: flex; align-items: center; gap: 9px; min-height: 54px; padding: 5px; border-radius: var(--control); }
-.search-suggestions a:hover { background: var(--accent-light); }
-.search-suggestions img { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 5px; object-fit: cover; }
-.search-suggestions strong { font-size: 0.88rem; overflow-wrap: anywhere; }
-.search-suggestions small { display: block; margin-top: 3px; color: var(--accent); font-weight: 700; }
-
 .reference-hero {
   position: relative;
   height: clamp(315px, 48vw, 600px);

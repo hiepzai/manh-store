@@ -45,6 +45,4 @@ export function productImage(image: string) {
   return Object.hasOwn(productImages, image) ? productImages[image as keyof typeof productImages].src : image;
 }
 
-export function normalizeSearch(value: string) {
-  return value.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/g, 'd').trim();
-}
+export { normalizeSearch } from '@cop-store/ui';
